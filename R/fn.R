@@ -176,10 +176,10 @@ gps_sc = function(fdirs,path){
   lapply(
     fdirs,
     \(x){
-      system(paste0("cd ",vob_path,addsc,x))
+      system(paste0("cd ",vob_path,addscp,x))
       if(dir.exists(file.path(vob_path,x))){
         cat("\nDirectory detected!\n")
-        system(paste0("cd ",file.path(vob_path,x),addscr))
+        system(paste0("cd ",file.path(vob_path,x),addscp))
       }
     }
   )
