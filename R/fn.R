@@ -39,7 +39,8 @@ set_view = function(){
 addsc  = '; cleartool mkelem -mkpath -ci -ptime -c "Add to S.C. keeping creation time" '
 addscp  = '; echo 1 | cleartool mkelem -mkpath -ci -ptime -c "Add to S.C. keeping creation time" '
 addscr = '; gps_mkelem -r * -c "Adds all files in the current folder and subfolders to source control recursively" '
-cmd_qc_ready = '; echo yes | gps_promote_ready_for_qc.sh -gps_comment "Ready_for_QC" -gps_validation_level "Critical" '
+qc_ready = '; echo yes | gps_promote_ready_for_qc.sh -gps_comment "Ready_for_QC" -gps_validation_level "Critical" '
+qc_ok = '; echo yes | gps_promote_validated.sh -gps_comment "Validated" -gps_validation_level "Critical" '
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #' Add Monolix Project with results to source control on GPS
@@ -155,8 +156,8 @@ gps_cio_mlx = function(mlxs,path,io=c("ci","co"),resonly=FALSE){
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #' Add a file or a folder and everything inside to source control
 #'
-#' @param fdir `<chr>` Filename.
-#' @param path `<chr>` Location to the Monolix/Simulx project file. Default to the working directory.
+#' @param fdirs `<chr>` A vector of file and folder names.
+#' @param path `<chr>` Location of files and folders. Default to the working directory.
 #' @returns Nothing.
 #' @export
 #' @examples
@@ -164,23 +165,31 @@ gps_cio_mlx = function(mlxs,path,io=c("ci","co"),resonly=FALSE){
 #' loc = "CLOU064C1/mas/mas_2/model/pgm_001/mt92414/A02_PopPK_final/pgm"
 #' gps_sc("test.txt",loc)
 #' }
-gps_sc = function(fdir,path){
+gps_sc = function(fdirs,path){
   base = set_view()
   vob_path = getwd()
   if(!missing(path)){
     path = gsub(base,"",path)
     vob_path = file.path(base,path)
   }
-  if(dir.exists(file.path(vob_path,fdir))) cat("\nDirectory detected!\n")
-  system(paste0("cd ",vob_path,addsc,fdir))
-  if(dir.exists(file.path(vob_path,fdir))) system(paste0("cd ",file.path(vob_path,dir),addscr))
+  fdirs = fdirs[fdirs!=""]
+  lapply(
+    fdirs,
+    \(x){
+      system(paste0("cd ",vob_path,addsc,x))
+      if(dir.exists(file.path(vob_path,x))){
+        cat("\nDirectory detected!\n")
+        system(paste0("cd ",file.path(vob_path,x),addscr))
+      }
+    }
+  )
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #' GPS check in/out a file or a folder and everything inside
 #'
 #' @param fdirs `<chr>` A vector of file and folder names.
-#' @param path `<chr>` Location to the Monolix/Simulx project file. Default to the working directory.
+#' @param path `<chr>` Location of the Monolix/Simulx project file. Default to the working directory.
 #' @param io `<chr>` Either "ci", "co" or "unco" for check in, out or undo check out, respectively.
 #' @returns Nothing.
 #' @export
@@ -219,7 +228,7 @@ gps_cio = function(fdirs,path,io=c("ci","co","unco")){
 #' Examine file properties with GPS describe
 #'
 #' @param fnames `<chr>` A vector of file names.
-#' @param path `<chr>` Location to the files. Default to the working directory.
+#' @param path `<chr>` Location of the files. Default to the working directory.
 #' @returns Nothing.
 #' @export
 #' @examples
@@ -241,18 +250,18 @@ gps_exam = function(fnames,path){
 }
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#' Promote for QC at the critical level
+#' Promote files to ready for QC at the critical level
 #'
 #' @param fnames `<chr>` A vector of file names.
-#' @param path `<chr>` Location to the files. Default to the working directory.
+#' @param path `<chr>` Location of the files. Default to the working directory.
 #' @returns Nothing.
 #' @export
 #' @examples
 #' \dontrun{
 #' loc = "CLOU064C1/mas/mas_2/model/pgm_001/mt92414/A02_PopPK_final/pgm"
-#' gps_qc_ready("test.txt",loc)
+#' gps_qc("test.txt",loc)
 #' }
-gps_qc_ready = function(fnames,path){
+gps_qc = function(fnames,path){
   base = set_view()
   vob_path = getwd()
   if(!missing(path)){
@@ -260,7 +269,32 @@ gps_qc_ready = function(fnames,path){
     vob_path = file.path(base,path)
   }
   fnames = fnames[fnames!=""]
-  cmd = cmd_qc_ready
+  cmd = qc_ready
+  lapply(fnames, \(x) system(paste0("cd ",vob_path,paste0(cmd,x))))
+  invisible()
+}
+
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#' Promote files to validated at the critical level
+#'
+#' @param fnames `<chr>` A vector of file names.
+#' @param path `<chr>` Location of the files. Default to the working directory.
+#' @returns Nothing.
+#' @export
+#' @examples
+#' \dontrun{
+#' loc = "CLOU064C1/mas/mas_2/model/pgm_001/mt92414/A02_PopPK_final/pgm"
+#' gps_ok("test.txt",loc)
+#' }
+gps_ok = function(fnames,path){
+  base = set_view()
+  vob_path = getwd()
+  if(!missing(path)){
+    path = gsub(base,"",path)
+    vob_path = file.path(base,path)
+  }
+  fnames = fnames[fnames!=""]
+  cmd = qc_ok
   lapply(fnames, \(x) system(paste0("cd ",vob_path,paste0(cmd,x))))
   invisible()
 }

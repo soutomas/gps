@@ -4,12 +4,12 @@
 \alias{gps_sc}
 \title{Add a file or a folder and everything inside to source control}
 \usage{
-gps_sc(fdir, path)
+gps_sc(fdirs, path)
 }
 \arguments{
-\item{fdir}{\verb{<chr>} Filename.}
+\item{fdirs}{\verb{<chr>} A vector of file and folder names.}
 
-\item{path}{\verb{<chr>} Location to the Monolix/Simulx project file. Default to the working directory.}
+\item{path}{\verb{<chr>} Location of files and folders. Default to the working directory.}
 }
 \value{
 Nothing.
